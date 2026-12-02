@@ -1311,12 +1311,17 @@ public class ClueDetailsParentPanel extends PluginPanel
 	}
 
 	/**
-	 * Menu item that opens a popup, shown with a right-aligned ellipsis.
+	 * Menu item that opens a popup, shown with a right-aligned icon.
 	 */
 	private static class PopupMenuItem extends JMenuItem
 	{
-		private static final String ELLIPSIS = "...";
-		private static final int ELLIPSIS_GAP = 10;
+		private final ImageIcon ICON = new ImageIcon(
+			ImageUtil.recolorImage(
+				ImageUtil.loadImageResource(ClueDetailsPlugin.class, "/popup_icon.png"),
+				getForeground()
+			)
+		);
+		private static final int ICON_GAP = -10;
 
 		public PopupMenuItem(String text)
 		{
@@ -1327,7 +1332,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		public Dimension getPreferredSize()
 		{
 			Dimension size = super.getPreferredSize();
-			size.width += ELLIPSIS_GAP + getFontMetrics(getFont()).stringWidth(ELLIPSIS);
+			size.width += ICON_GAP + ICON.getIconWidth();
 			return size;
 		}
 
@@ -1336,13 +1341,10 @@ public class ClueDetailsParentPanel extends PluginPanel
 		{
 			super.paintComponent(g);
 
-			FontMetrics fm = g.getFontMetrics(getFont());
-			int x = getWidth() - getInsets().right - fm.stringWidth(ELLIPSIS);
-			int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+			int x = getWidth() - getInsets().right - ICON.getIconWidth();
+			int y = (getHeight() - ICON.getIconHeight()) / 2;
 
-			g.setFont(getFont());
-			g.setColor(getForeground());
-			g.drawString(ELLIPSIS, x, y);
+			ICON.paintIcon(this, g, x, y);
 		}
 	}
 
