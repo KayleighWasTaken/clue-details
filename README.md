@@ -71,7 +71,7 @@ Enable "Combine ground clue timers" to show one infobox for the tile with the ne
 
 ### Text
 You can edit the clue details shown to you, this can be done 3 different ways.
-1. In the sidebar, right-click the clue hint you want to change and select "Edit text for clue".
+1. In the sidebar, right-click the clue hint you want to change and select "Edit text".
 2. Shift+right-click on a clue in your inventory, then select the "Clue details" option.
 3. Via Import/Export. See below.
 
@@ -79,7 +79,7 @@ Input the next text you want shown for it, and then submit. It will now be what 
 
 ### Colors
 You can edit the clue details colors shown to you, this can be done 2 different ways.
-1. In the sidebar, right-click the clue hint you want to change and select "Edit color for clue".
+1. In the sidebar, right-click the clue hint you want to change and select "Edit color".
 2. Via Import/Export in RGB Hexadecimal format. See below.
 
 Colors will now be updated for the specific clue depending on the configuration toggles shown below.
@@ -95,8 +95,17 @@ Updating colors for the Ground Items and Inventory Tags plugins is also supporte
 You can edit the clue details items for each clue, this can be done 3 different ways.
 1. If you have the clue in your inventory for which you would like to inventory tag an item:
     - Right-click the desired inventory item and choose "Add" or "Remove" for the clue via the option specifying its tier.
-2. In the sidebar, right-click the clue you would like to inventory tag an item for, and select "Add/Remove item".
+2. In the sidebar, right-click the clue you want to change the inventory tagged items for and select "Add items" or "Remove items".
 3. Via Import/Export. See below.
+
+### Batch Editing
+Edits can be made to all currently filtered clues from the sidebar, using the "Edit filtered details" menu (pencil icon). The following functions are supported:
+ - Replace text: Replaces all occurrences of the first text in the currently filtered clues with the second text.
+ - Set color: Sets the color for all currently filtered clues.
+ - Replace color: Sets the color for only the currently filtered clues which have the selected color.
+ - Add items: Adds inventory tagging to the selected items for all currently filtered clues.
+ - Remove items: Removes inventory tagging for the selected items from all currently filtered clues.
+ - Replace item: Replaces the selected item with one or more other items for the currently filtered clues which have it inventory tagged.
 
 ## Import/Export clue details
 

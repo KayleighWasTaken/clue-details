@@ -808,7 +808,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		});
 		popupMenu.add(removeItemFromClues);
 
-		JMenuItem replaceItemForClues = new PopupMenuItem("Replace items");
+		JMenuItem replaceItemForClues = new PopupMenuItem("Replace item");
 		replaceItemForClues.addActionListener(event ->
 		{
 			List<Clues> visibleClues = getVisibleClues();
