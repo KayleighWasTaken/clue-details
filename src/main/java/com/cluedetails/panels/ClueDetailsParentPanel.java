@@ -85,7 +85,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 
 	private Gson gson;
 
-    private CluePreferenceManager cluePreferenceManager;
+	private CluePreferenceManager cluePreferenceManager;
 	private ClueDetailsSharingManager clueDetailsSharingManager;
 	private final ClueDetailsPlugin plugin;
 	private final ClueDetailsConfig config;
@@ -139,7 +139,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		this.gson = gson;
 		this.cluePreferenceManager = cluePreferenceManager;
 		this.config = config;
-        this.clueDetailsSharingManager = clueDetailsSharingManager;
+		this.clueDetailsSharingManager = clueDetailsSharingManager;
 		this.plugin = plugin;
 
 		setBackground(ColorScheme.DARK_GRAY_COLOR);
@@ -277,7 +277,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 	{
 		JPopupMenu popupMenu = new JPopupMenu();
 
-		JMenuItem inputTextItem = new JMenuItem("Edit text for clue");
+		JMenuItem inputTextItem = new JMenuItem("Edit text");
 		inputTextItem.addActionListener(event ->
 		{
 			clueTableModel.setEditableRow(rightClickedRow);
@@ -290,7 +290,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		});
 		popupMenu.add(inputTextItem);
 
-		JMenuItem inputColorItem = new JMenuItem("Edit color for clue");
+		JMenuItem inputColorItem = new PopupMenuItem("Edit color");
 		inputColorItem.addActionListener(event ->
 		{
 			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
@@ -304,7 +304,38 @@ public class ClueDetailsParentPanel extends PluginPanel
 		});
 		popupMenu.add(inputColorItem);
 
-		JMenuItem removeItems = new JMenuItem("Remove items");
+		JMenuItem addItems = new PopupMenuItem("Add items");
+		addItems.addActionListener(event ->
+		{
+			Clues affectedClue = ((ListItem) clueTableModel.getValueAt(rightClickedRow, 0)).getClue();
+			ItemPickerDialog itemPicker = getItemPicker("Select items to add");
+			itemPicker.setOnConfirm(addedItems ->
+			{
+				Color clueColour = affectedClue.getDetailColor(configManager);
+				String clueColourString = String.format("#%02X%02X%02X", clueColour.getRed(), clueColour.getGreen(), clueColour.getBlue());
+				String message = String.format(
+					"<html>Add the following items to <font color=%s>%s</font>?</html>",
+					clueColourString,
+					affectedClue.getDetail(configManager)
+				);
+				int confirm = showItemTableConfirmDialog(
+					addedItems,
+					"Confirm item addition",
+					message
+				);
+				if (confirm == 0)
+				{
+					for (ItemDetails item : addedItems)
+					{
+						addItemToClue(item.getId(), affectedClue);
+					}
+				}
+			});
+			itemPicker.setVisible(true);
+		});
+		popupMenu.add(addItems);
+
+		JMenuItem removeItems = new PopupMenuItem("Remove items");
 		removeItems.addActionListener(event ->
 		{
 			Clues affectedClue = ((ListItem) clueTableModel.getValueAt(rightClickedRow, 0)).getClue();
@@ -340,98 +371,19 @@ public class ClueDetailsParentPanel extends PluginPanel
 		});
 		popupMenu.add(removeItems);
 
-		JMenuItem addItems = new JMenuItem("Add items");
-		addItems.addActionListener(event ->
+		JMenuItem resetMenu = new PopupMenuItem("Reset details");
+		resetMenu.addActionListener(event ->
 		{
-			Clues affectedClue = ((ListItem) clueTableModel.getValueAt(rightClickedRow, 0)).getClue();
-			ItemPickerDialog itemPicker = getItemPicker("Select items to add");
-			itemPicker.setOnConfirm(addedItems ->
-			{
-				Color clueColour = affectedClue.getDetailColor(configManager);
-				String clueColourString = String.format("#%02X%02X%02X", clueColour.getRed(), clueColour.getGreen(), clueColour.getBlue());
-				String message = String.format(
-					"<html>Add the following items to <font color=%s>%s</font>?</html>",
-					clueColourString,
-					affectedClue.getDetail(configManager)
-				);
-				int confirm = showItemTableConfirmDialog(
-					addedItems,
-					"Confirm item addition",
-					message
-				);
-				if (confirm == 0)
-				{
-					for (ItemDetails item : addedItems)
-					{
-						addItemToClue(item.getId(), affectedClue);
-					}
-				}
-			});
-			itemPicker.setVisible(true);
-		});
-		popupMenu.add(addItems);
-
-		JMenu resetMenu = new JMenu("Reset clue detail");
-		popupMenu.add(resetMenu);
-
-		JMenuItem resetAllItem = new JMenuItem("Reset all");
-		resetAllItem.addActionListener(event ->
-		{
-			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
-			int id = item.getClue().getClueID();
-			openResetPopup(id, true, true, true, true);
-		});
-		resetMenu.add(resetAllItem);
-
-		JMenuItem resetTextItem = new JMenuItem("Reset text");
-		resetTextItem.addActionListener(event ->
-		{
-			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
-			int id = item.getClue().getClueID();
-			openResetPopup(id, true, false, false, false);
-		});
-		resetMenu.add(resetTextItem);
-
-		JMenuItem resetColorItem = new JMenuItem("Reset color");
-		resetColorItem.addActionListener(event ->
-		{
-			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
-			int id = item.getClue().getClueID();
-			openResetPopup(id, false, true, false, false);
-		});
-		resetMenu.add(resetColorItem);
-
-		JMenuItem resetItemsItem = new JMenuItem("Reset items");
-		resetItemsItem.addActionListener(event ->
-		{
-			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
-			int id = item.getClue().getClueID();
-			openResetPopup(id, false, false, true, false);
-		});
-		resetMenu.add(resetItemsItem);
-
-		JMenuItem resetWidgetsItem = new JMenuItem("Reset widgets");
-		resetWidgetsItem.addActionListener(event ->
-		{
-			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
-			int id = item.getClue().getClueID();
-			openResetPopup(id, false, false, false, true);
-		});
-		resetMenu.add(resetWidgetsItem);
-
-		JMenuItem resetMultipleItem = new JMenuItem("Reset multiple");
-		resetMultipleItem.addActionListener(event ->
-		{
-			ResetSelection selection = openResetTypePopup();
+			DetailSelection selection = openDetailTypePopup("Choose details to reset", false);
 			if (selection == null) return;
 
 			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
 			int id = item.getClue().getClueID();
 			openResetPopup(id, selection.isText(), selection.isColors(), selection.isItems(), selection.isWidgets());
 		});
-		resetMenu.add(resetMultipleItem);
+		popupMenu.add(resetMenu);
 
-		JMenuItem copyClueDetail = new JMenuItem("Export detail to clipboard");
+		JMenuItem copyClueDetail = new JMenuItem("Export to clipboard");
 		copyClueDetail.addActionListener(event ->
 		{
 			ListItem item = (ListItem) clueTableModel.getValueAt(rightClickedRow, 0);
@@ -445,7 +397,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 	}
 
 	@Value
-	private static class ResetSelection
+	private static class DetailSelection
 	{
 		boolean text;
 		boolean colors;
@@ -453,26 +405,26 @@ public class ClueDetailsParentPanel extends PluginPanel
 		boolean widgets;
 	}
 
-	private ResetSelection openResetTypePopup()
+	private DetailSelection openDetailTypePopup(String title, boolean selectedByDefault)
 	{
-		JCheckBox textBox = new JCheckBox("Text");
-		JCheckBox colorBox = new JCheckBox("Color");
-		JCheckBox itemsBox = new JCheckBox("Items");
-		JCheckBox widgetsBox = new JCheckBox("Widgets");
+		JCheckBox textBox = new JCheckBox("Text", selectedByDefault);
+		JCheckBox colorBox = new JCheckBox("Color", selectedByDefault);
+		JCheckBox itemsBox = new JCheckBox("Items", selectedByDefault);
+		JCheckBox widgetsBox = new JCheckBox("Widgets", selectedByDefault);
 		JCheckBox[] checkBoxes = {
-				textBox, colorBox, itemsBox, widgetsBox
+			textBox, colorBox, itemsBox, widgetsBox
 		};
 		int confirm = JOptionPane.showConfirmDialog(
-				this,
-				checkBoxes,
-				"Choose details to reset",
-				JOptionPane.OK_CANCEL_OPTION,
-				JOptionPane.PLAIN_MESSAGE
+			this,
+			checkBoxes,
+			title,
+			JOptionPane.OK_CANCEL_OPTION,
+			JOptionPane.PLAIN_MESSAGE
 		);
 
 		if (confirm != 0) return null;
 
-		ResetSelection selection = new ResetSelection(
+		DetailSelection selection = new DetailSelection(
 			textBox.isSelected(), colorBox.isSelected(), itemsBox.isSelected(), widgetsBox.isSelected());
 
 		boolean anySelected = selection.isText() || selection.isColors() || selection.isItems() || selection.isWidgets();
@@ -510,8 +462,8 @@ public class ClueDetailsParentPanel extends PluginPanel
 		String confirmMessage = messageBuilder.toString();
 
 		int confirm = JOptionPane.showConfirmDialog(ClueDetailsParentPanel.this,
-				confirmMessage,
-				"Warning", JOptionPane.OK_CANCEL_OPTION);
+			confirmMessage,
+			"Warning", JOptionPane.OK_CANCEL_OPTION);
 
 		if (confirm == 0)
 		{
@@ -569,9 +521,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		// Import/Export Options
 		JPanel markerButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 7, 3));
 
-		resetMarkers.setToolTipText("Reset currently filtered customised details");
-		JPopupMenu resetPopupMenu = getResetPopupMenu();
-		resetMarkers.setComponentPopupMenu(resetPopupMenu);
+		resetMarkers.setToolTipText("Reset details for currently filtered clues");
 		resetMarkers.addMouseListener(new MouseAdapter()
 		{
 			@Override
@@ -579,7 +529,10 @@ public class ClueDetailsParentPanel extends PluginPanel
 			{
 				if (SwingUtilities.isLeftMouseButton(e))
 				{
-					openResetPopup(true, true, true, true);
+					DetailSelection selection = openDetailTypePopup("Choose details to reset", false);
+					if (selection == null) return;
+
+					openResetPopup(selection.isText(), selection.isColors(), selection.isItems(), selection.isWidgets());
 				}
 			}
 
@@ -596,9 +549,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 			}
 		});
 
-		copyMarkers.setToolTipText("Export currently filtered details to your clipboard");
-		JPopupMenu copyPopupMenu = getCopyPopupMenu();
-		copyMarkers.setComponentPopupMenu(copyPopupMenu);
+		copyMarkers.setToolTipText("Export details for currently filtered clues to your clipboard");
 		copyMarkers.addMouseListener(new MouseAdapter()
 		{
 			@Override
@@ -606,7 +557,10 @@ public class ClueDetailsParentPanel extends PluginPanel
 			{
 				if (SwingUtilities.isLeftMouseButton(e))
 				{
-					clueDetailsSharingManager.exportClueDetails(true, true, true, true);
+					DetailSelection selection = openDetailTypePopup("Choose details to export", true);
+					if (selection == null) return;
+
+					clueDetailsSharingManager.exportClueDetails(selection.isText(), selection.isColors(), selection.isItems(), selection.isWidgets());
 				}
 			}
 
@@ -623,7 +577,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 			}
 		});
 
-		pasteMarkers.setToolTipText("Import all details from your clipboard");
+		pasteMarkers.setToolTipText("Import details from your clipboard");
 		JPopupMenu importPopupMenu = getImportPopupMenu();
 		pasteMarkers.setComponentPopupMenu(importPopupMenu);
 		pasteMarkers.addMouseListener(new MouseAdapter()
@@ -633,7 +587,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 			{
 				if (SwingUtilities.isLeftMouseButton(e))
 				{
-					clueDetailsSharingManager.promptForImport(false);
+					importPopupMenu.show(pasteMarkers, e.getX(), e.getY());
 				}
 			}
 
@@ -650,13 +604,14 @@ public class ClueDetailsParentPanel extends PluginPanel
 			}
 		});
 
-		editMarkers.setToolTipText("Edit currently filtered clues");
+		editMarkers.setToolTipText("Edit details for currently filtered clues");
 		JPopupMenu editPopupMenu = getEditPopupMenu();
 		editMarkers.setComponentPopupMenu(editPopupMenu);
 		editMarkers.addMouseListener(new MouseAdapter()
 		{
 			@Override
-			public void mouseClicked(MouseEvent e) {
+			public void mousePressed(MouseEvent e)
+			{
 				if (SwingUtilities.isLeftMouseButton(e))
 				{
 					editPopupMenu.show(editMarkers, e.getX(), e.getY());
@@ -707,84 +662,17 @@ public class ClueDetailsParentPanel extends PluginPanel
 		searchCluesPanel.add(allDropdownSections, BorderLayout.NORTH);
 	}
 
-	private JPopupMenu getResetPopupMenu()
-	{
-		JPopupMenu popupMenu = createTitledPopupMenu("Reset filtered details");
-
-		JMenuItem inputItemResetText = new JMenuItem("Reset clue text");
-		inputItemResetText.addActionListener(event
-			-> openResetPopup(true, false, false, false)
-		);
-		popupMenu.add(inputItemResetText);
-
-		JMenuItem inputItemResetColors = new JMenuItem("Reset clue colors");
-		inputItemResetColors.addActionListener(event
-			-> openResetPopup(false, true, false, false)
-		);
-		popupMenu.add(inputItemResetColors);
-
-		JMenuItem inputItemResetItems = new JMenuItem("Reset clue items");
-		inputItemResetItems.addActionListener(event
-			-> openResetPopup(false, false, true, false)
-		);
-		popupMenu.add(inputItemResetItems);
-
-		JMenuItem inputItemResetWidgets = new JMenuItem("Reset clue widgets");
-		inputItemResetWidgets.addActionListener(event
-			-> openResetPopup(false, false, false, true)
-		);
-		popupMenu.add(inputItemResetWidgets);
-
-		JMenuItem resetMultipleItem = new JMenuItem("Reset multiple detail types");
-		resetMultipleItem.addActionListener(event ->
-		{
-			ResetSelection selection = openResetTypePopup();
-			if (selection != null)
-			{
-				openResetPopup(selection.isText(), selection.isColors(), selection.isItems(), selection.isWidgets());
-			}
-		});
-		popupMenu.add(resetMultipleItem);
-
-		return popupMenu;
-	}
-
-	private JPopupMenu getCopyPopupMenu()
-	{
-		JPopupMenu popupMenu = createTitledPopupMenu("Export filtered details");
-
-		JMenuItem inputItemExportText = new JMenuItem("Export clue text");
-		inputItemExportText.addActionListener(event
-			-> clueDetailsSharingManager.exportClueDetails(true, false, false, false)
-		);
-		popupMenu.add(inputItemExportText);
-
-		JMenuItem inputItemExportColors = new JMenuItem("Export clue colors");
-		inputItemExportColors.addActionListener(event
-			-> clueDetailsSharingManager.exportClueDetails(false, true, false, false)
-		);
-		popupMenu.add(inputItemExportColors);
-
-		JMenuItem inputItemExportItems = new JMenuItem("Export clue items");
-		inputItemExportItems.addActionListener(event
-			-> clueDetailsSharingManager.exportClueDetails(false, false, true, false)
-		);
-		popupMenu.add(inputItemExportItems);
-
-		JMenuItem inputItemExportWidgets = new JMenuItem("Export clue widgets");
-		inputItemExportWidgets.addActionListener(event
-			-> clueDetailsSharingManager.exportClueDetails(false, false, false, true)
-		);
-		popupMenu.add(inputItemExportWidgets);
-
-		return popupMenu;
-	}
-
 	private JPopupMenu getImportPopupMenu()
 	{
-		JPopupMenu popupMenu = createTitledPopupMenu("Import clue details");
+		JPopupMenu popupMenu = createTitledPopupMenu("Import details from your clipboard");
 
-		JMenuItem importFiltered = new JMenuItem("Import details for currently filtered clues from your clipboard");
+		JMenuItem importAll = new JMenuItem("Import all");
+		importAll.addActionListener(event ->
+			clueDetailsSharingManager.promptForImport(false)
+		);
+		popupMenu.add(importAll);
+
+		JMenuItem importFiltered = new JMenuItem("Import for currently filtered clues only");
 		importFiltered.addActionListener(event ->
 			clueDetailsSharingManager.promptForImport(true)
 		);
@@ -795,16 +683,72 @@ public class ClueDetailsParentPanel extends PluginPanel
 
 	private JPopupMenu getEditPopupMenu()
 	{
-		JPopupMenu popupMenu = createTitledPopupMenu("Edit filtered clues");
+		JPopupMenu popupMenu = createTitledPopupMenu("Edit filtered details");
 
-		JMenuItem literalTextReplace = new JMenuItem("Replace text");
+		JMenuItem literalTextReplace = new PopupMenuItem("Replace text");
 		literalTextReplace.addActionListener(event ->
 			showLiteralReplacePopup()
 		);
 		popupMenu.add(literalTextReplace);
 
+		JMenuItem setColourForClues = new PopupMenuItem("Set color");
+		setColourForClues.addActionListener(event ->
+		{
+			RuneliteColorPicker colorPicker = getColorPicker(Color.WHITE);
+			// Only set colour on close because my god that was a lot of config updates per frame
+			colorPicker.setOnClose(c ->
+			{
+				List<Clues> affectedClues = getVisibleClues();
+				if (showColourChangeConfirmDialog(null, c, affectedClues.size()) == 0)
+				{
+					for (Clues clue : affectedClues) clueDetailsSharingManager.setClueColour(c, clue.getClueID());
+				}
+			});
+			colorPicker.setVisible(true);
+		});
+		popupMenu.add(setColourForClues);
+
+		JMenuItem replaceColourForClues = new PopupMenuItem("Replace color");
+		replaceColourForClues.addActionListener(event ->
+		{
+			List<Clues> visibleClues = getVisibleClues();
+			Set<Color> visibleColours = new HashSet<>();
+			visibleClues.forEach(c -> visibleColours.add(c.getDetailColor(configManager)));
+			Color[] colours = visibleColours.toArray(Color[]::new);
+
+			JComboBox<Color> colourList = new JComboBox<>(colours);
+			colourList.setRenderer(new ColourListCellRenderer());
+
+			int confirm = JOptionPane.showConfirmDialog(
+				this,
+				colourList,
+				"Select a color to replace",
+				JOptionPane.OK_CANCEL_OPTION,
+				JOptionPane.PLAIN_MESSAGE
+			);
+
+			if (confirm == 0)
+			{
+				Color prevColour = (Color) colourList.getSelectedItem();
+				List<Clues> affectedClues = visibleClues.stream().filter(clue ->
+					clue.getDetailColor(configManager).getRGB() == prevColour.getRGB()).collect(Collectors.toList()
+				);
+
+				RuneliteColorPicker colorPicker = getColorPicker(prevColour);
+				colorPicker.setOnClose(c ->
+				{
+					if (showColourChangeConfirmDialog(prevColour, c, affectedClues.size()) == 0)
+					{
+						for (Clues clue : affectedClues) clueDetailsSharingManager.setClueColour(c, clue.getClueID());
+					}
+				});
+				colorPicker.setVisible(true);
+			}
+		});
+		popupMenu.add(replaceColourForClues);
+
 		// TODO: add/remove all items at once rather than one at a time
-		JMenuItem addItemToClues = new JMenuItem("Add items to clue");
+		JMenuItem addItemToClues = new PopupMenuItem("Add items");
 		addItemToClues.addActionListener(event ->
 		{
 			ItemPickerDialog itemPicker = getItemPicker("Select items to add");
@@ -830,7 +774,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		});
 		popupMenu.add(addItemToClues);
 
-		JMenuItem removeItemFromClues = new JMenuItem("Remove items from clue");
+		JMenuItem removeItemFromClues = new PopupMenuItem("Remove items");
 		removeItemFromClues.addActionListener(event ->
 		{
 			List<Clues> visibleClues = getVisibleClues();
@@ -863,7 +807,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		});
 		popupMenu.add(removeItemFromClues);
 
-		JMenuItem replaceItemForClues = new JMenuItem("Replace items");
+		JMenuItem replaceItemForClues = new PopupMenuItem("Replace items");
 		replaceItemForClues.addActionListener(event ->
 		{
 			List<Clues> visibleClues = getVisibleClues();
@@ -916,62 +860,6 @@ public class ClueDetailsParentPanel extends PluginPanel
 			removePicker.setVisible(true);
 		});
 		popupMenu.add(replaceItemForClues);
-
-		JMenuItem setColourForClues = new JMenuItem("Set colour");
-		setColourForClues.addActionListener(event ->
-		{
-			RuneliteColorPicker colorPicker = getColorPicker(Color.WHITE);
-			// Only set colour on close because my god that was a lot of config updates per frame
-			colorPicker.setOnClose(c ->
-			{
-				List<Clues> affectedClues = getVisibleClues();
-				if (showColourChangeConfirmDialog(null, c, affectedClues.size()) == 0)
-				{
-					for (Clues clue : affectedClues) clueDetailsSharingManager.setClueColour(c, clue.getClueID());
-				}
-			});
-			colorPicker.setVisible(true);
-		});
-		popupMenu.add(setColourForClues);
-
-		JMenuItem replaceColourForClues = new JMenuItem("Replace colour");
-		replaceColourForClues.addActionListener(event ->
-		{
-			List<Clues> visibleClues = getVisibleClues();
-			Set<Color> visibleColours = new HashSet<>();
-			visibleClues.forEach(c -> visibleColours.add(c.getDetailColor(configManager)));
-			Color[] colours = visibleColours.toArray(Color[]::new);
-
-			JComboBox<Color> colourList = new JComboBox<>(colours);
-			colourList.setRenderer(new ColourListCellRenderer());
-
-			int confirm = JOptionPane.showConfirmDialog(
-				this,
-				colourList,
-				"Select a colour to replace",
-				JOptionPane.OK_CANCEL_OPTION,
-				JOptionPane.PLAIN_MESSAGE
-			);
-
-			if (confirm == 0)
-			{
-				Color prevColour = (Color) colourList.getSelectedItem();
-				List<Clues> affectedClues = visibleClues.stream().filter(clue ->
-						clue.getDetailColor(configManager).getRGB() == prevColour.getRGB()).collect(Collectors.toList()
-				);
-
-				RuneliteColorPicker colorPicker = getColorPicker(prevColour);
-				colorPicker.setOnClose(c ->
-				{
-					if (showColourChangeConfirmDialog(prevColour, c, affectedClues.size()) == 0)
-					{
-						for (Clues clue : affectedClues) clueDetailsSharingManager.setClueColour(c, clue.getClueID());
-					}
-				});
-				colorPicker.setVisible(true);
-			}
-		});
-		popupMenu.add(replaceColourForClues);
 
 		return popupMenu;
 	}
@@ -1230,14 +1118,14 @@ public class ClueDetailsParentPanel extends PluginPanel
 		JTextField replaceField = new JTextField();
 
 		Object[] message = {
-				"Replace:", findField,
-				"With:", replaceField
+			"Replace:", findField,
+			"With:", replaceField
 		};
 
 		final JOptionPane optionPane = new JOptionPane(
-				message,
-				JOptionPane.PLAIN_MESSAGE,
-				JOptionPane.OK_CANCEL_OPTION
+			message,
+			JOptionPane.PLAIN_MESSAGE,
+			JOptionPane.OK_CANCEL_OPTION
 		);
 
 		final JDialog dialog = new JDialog();
@@ -1259,10 +1147,10 @@ public class ClueDetailsParentPanel extends PluginPanel
 						if (findField.getText().isEmpty())
 						{
 							JOptionPane.showMessageDialog(
-									dialog,
-									"Text to replace cannot be blank",
-									"",
-									JOptionPane.WARNING_MESSAGE
+								dialog,
+								"Text to replace cannot be blank",
+								"",
+								JOptionPane.WARNING_MESSAGE
 							);
 							optionPane.setValue(JOptionPane.ERROR);
 							return;
@@ -1336,7 +1224,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		String oldColourMessage = oldColour == null ? "" : String.format("from <font color=%s>%s</font>", oldColourString, oldColourString);
 		String newColourString = String.format("#%02X%02X%02X", newColour.getRed(), newColour.getGreen(), newColour.getBlue());
 		String confirmMessage = String.format(
-			"<html>Are you sure you want to change the colour of %d clues %s to <font color=%s>%s</font>?</html>",
+			"<html>Are you sure you want to change the color of %d clues %s to <font color=%s>%s</font>?</html>",
 			affectedClueCount,
 			oldColourMessage,
 			newColourString,
@@ -1345,7 +1233,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 		return JOptionPane.showConfirmDialog(
 			this,
 			confirmMessage,
-			"Confirm colour change",
+			"Confirm color change",
 			JOptionPane.YES_NO_OPTION,
 			JOptionPane.PLAIN_MESSAGE
 		);
@@ -1420,6 +1308,42 @@ public class ClueDetailsParentPanel extends PluginPanel
 		popupMenu.setBorder(BorderFactory.createCompoundBorder(popupMenu.getBorder(), labelBorder));
 
 		return popupMenu;
+	}
+
+	/**
+	 * Menu item that opens a popup, shown with a right-aligned ellipsis.
+	 */
+	private static class PopupMenuItem extends JMenuItem
+	{
+		private static final String ELLIPSIS = "...";
+		private static final int ELLIPSIS_GAP = 10;
+
+		public PopupMenuItem(String text)
+		{
+			super(text);
+		}
+
+		@Override
+		public Dimension getPreferredSize()
+		{
+			Dimension size = super.getPreferredSize();
+			size.width += ELLIPSIS_GAP + getFontMetrics(getFont()).stringWidth(ELLIPSIS);
+			return size;
+		}
+
+		@Override
+		protected void paintComponent(Graphics g)
+		{
+			super.paintComponent(g);
+
+			FontMetrics fm = g.getFontMetrics(getFont());
+			int x = getWidth() - getInsets().right - fm.stringWidth(ELLIPSIS);
+			int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+
+			g.setFont(getFont());
+			g.setColor(getForeground());
+			g.drawString(ELLIPSIS, x, y);
+		}
 	}
 
 	private static class ColourListCellRenderer extends JPanel implements ListCellRenderer<Color>
