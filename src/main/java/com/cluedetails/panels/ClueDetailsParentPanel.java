@@ -1323,10 +1323,10 @@ public class ClueDetailsParentPanel extends PluginPanel
 		private final ImageIcon ICON = new ImageIcon(
 			ImageUtil.recolorImage(
 				ImageUtil.loadImageResource(ClueDetailsPlugin.class, "/popup_icon.png"),
-				getForeground()
+				ColorScheme.LIGHT_GRAY_COLOR
 			)
 		);
-		private static final int ICON_GAP = -16;
+		private static final int ICON_GAP = 1;
 
 		public PopupMenuItem(String text)
 		{
@@ -1346,7 +1346,8 @@ public class ClueDetailsParentPanel extends PluginPanel
 		{
 			super.paintComponent(g);
 
-			int x = getWidth() - getInsets().right - ICON.getIconWidth();
+			FontMetrics fm = getFontMetrics(getFont());
+			int x = fm.stringWidth(getText()) + ICON_GAP;
 			int y = (getHeight() - ICON.getIconHeight()) / 2;
 
 			ICON.paintIcon(this, g, x, y);
