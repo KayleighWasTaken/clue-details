@@ -1320,7 +1320,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 	 */
 	private static class PopupMenuItem extends JMenuItem
 	{
-		private final ImageIcon ICON = new ImageIcon(
+		private static final ImageIcon ICON = new ImageIcon(
 			ImageUtil.recolorImage(
 				ImageUtil.loadImageResource(ClueDetailsPlugin.class, "/popup_icon.png"),
 				ColorScheme.LIGHT_GRAY_COLOR
