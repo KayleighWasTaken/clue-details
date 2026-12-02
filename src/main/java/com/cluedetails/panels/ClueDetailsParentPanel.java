@@ -50,6 +50,7 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.plaf.basic.DefaultMenuLayout;
 
 import lombok.Getter;
 import lombok.Value;
@@ -1307,6 +1308,10 @@ public class ClueDetailsParentPanel extends PluginPanel
 		);
 		popupMenu.setBorder(BorderFactory.createCompoundBorder(popupMenu.getBorder(), labelBorder));
 
+		// Prevent title cutoff, see: https://ateraimemo.com/en/Swing/PopupMenuWidth.html
+		int width = getFontMetrics(getFont()).stringWidth(title) + popupMenu.getInsets().left + popupMenu.getInsets().right;
+		popupMenu.add(Box.createHorizontalStrut(width));
+
 		return popupMenu;
 	}
 
@@ -1321,7 +1326,7 @@ public class ClueDetailsParentPanel extends PluginPanel
 				getForeground()
 			)
 		);
-		private static final int ICON_GAP = -10;
+		private static final int ICON_GAP = -16;
 
 		public PopupMenuItem(String text)
 		{
