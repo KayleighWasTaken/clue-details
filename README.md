@@ -111,7 +111,7 @@ Edits can be made to all currently filtered clues from the sidebar, using the "E
 
 You can share your edited clue detail text, colors, and items, or import from someone else via the import and export buttons at the top of the sidebar.
 
-Export and reset apply to the clues currently listed in the sidebar, including the search, tier, region, and marked-clue filters. Left-click import to import all details from the clipboard, or right-click it to import only details matching the currently filtered clues. Imports accept either a single clue detail object or an array; exporting one customised clue produces a single object.
+Export and reset apply to the clues currently listed in the sidebar, including the search, tier, region, and marked-clue filters. When importing, select "Import all" to import all details from the clipboard, or select "Import for currently filtered clues only" to import only details matching the currently filtered clues. Imports accept either a single clue detail object or an array; exporting one customised clue produces a single object.
 
 ![import_button](https://github.com/user-attachments/assets/b669c376-37a2-4f42-a734-de170227cba6)
 
