@@ -58,7 +58,6 @@ import net.runelite.api.ChatMessageType;
 import net.runelite.client.chat.QueuedMessage;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigManager;
-import net.runelite.client.game.chatbox.ChatboxItemSearch;
 import net.runelite.client.ui.ColorScheme;
 import net.runelite.client.ui.PluginPanel;
 import net.runelite.client.ui.components.IconTextField;
@@ -1043,12 +1042,6 @@ public class ClueDetailsParentPanel extends PluginPanel
 		);
 		itemPicker.setLocationRelativeTo(this);
 		return itemPicker;
-	}
-
-	public ChatboxItemSearch getItemSearch(String tooltip)
-	{
-		return plugin.getItemSearch()
-			.tooltipText(tooltip);
 	}
 
 	private void sendChatMessage(final String message)
