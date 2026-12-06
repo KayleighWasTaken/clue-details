@@ -50,7 +50,6 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
-import javax.swing.plaf.basic.DefaultMenuLayout;
 
 import lombok.Getter;
 import lombok.Value;
@@ -824,39 +823,27 @@ public class ClueDetailsParentPanel extends PluginPanel
 			ItemPickerDialog removePicker = getItemPicker("Choose item to replace", removableItems, false);
 			removePicker.setOnConfirm(removedItemList ->
 			{
-				if (removedItemList.isEmpty())
+				int removedItemId = removedItemList.get(0).getId();
+				List<Clues> affectedClues =
+					visibleClues.stream()
+						.filter(clue -> clue.getItems(plugin, configManager).contains(removedItemId))
+						.collect(Collectors.toList());
+				ItemPickerDialog addPicker = getItemPicker("Select new items");
+				addPicker.setOnConfirm(addedItems ->
 				{
-					JOptionPane.showMessageDialog(
-						this,
-						"Replace mode needs you to select an item",
-						"No item selected for replacement",
-						JOptionPane.PLAIN_MESSAGE
-					);
-				}
-				else
-				{
-					int removedItemId = removedItemList.get(0).getId();
-					List<Clues> affectedClues =
-						visibleClues.stream()
-							.filter(clue -> clue.getItems(plugin, configManager).contains(removedItemId))
-							.collect(Collectors.toList());
-					ItemPickerDialog addPicker = getItemPicker("Select new items");
-					addPicker.setOnConfirm(addedItems ->
+					if (showReplaceItemConfirmDialog(removedItemList, addedItems, affectedClues.size()) == 0)
 					{
-						if (showReplaceItemConfirmDialog(removedItemList, addedItems, affectedClues.size()) == 0)
+						for (Clues clue : affectedClues)
 						{
-							for (Clues clue : affectedClues)
+							removeItemFromClue(removedItemId, clue);
+							for (ItemDetails addedItem : addedItems)
 							{
-								removeItemFromClue(removedItemId, clue);
-								for (ItemDetails addedItem : addedItems)
-								{
-									addItemToClue(addedItem.getId(), clue);
-								}
+								addItemToClue(addedItem.getId(), clue);
 							}
 						}
-					});
-					addPicker.setVisible(true);
-				}
+					}
+				});
+				addPicker.setVisible(true);
 			});
 			removePicker.setVisible(true);
 		});

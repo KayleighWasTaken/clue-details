@@ -120,6 +120,10 @@ class ItemPickerDialog extends JDialog
             setVisible(false);
         });
         bottomPanel.add(confirmButton);
+        confirmButton.setEnabled(false);
+        itemTable.addPropertyChangeListener("hasSelectedItems", evt ->
+            confirmButton.setEnabled((boolean) evt.getNewValue())
+        );
 
         JButton cancelButton = new JButton("Cancel");
         cancelButton.addActionListener(e ->

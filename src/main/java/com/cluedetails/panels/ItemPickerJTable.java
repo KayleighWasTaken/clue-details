@@ -73,6 +73,7 @@ class ItemPickerJTable extends JTable
                 ItemDetails clickedItem = (ItemDetails) tableModel.getValueAt(row, col);
                 if (clickedItem != null)
                 {
+                    boolean oldHasSelected = !selected.isEmpty();
                     if (selected.contains(clickedItem))
                     {
                         selected.remove(clickedItem);
@@ -101,6 +102,11 @@ class ItemPickerJTable extends JTable
                         {
                             onItemSelected.accept(clickedItem);
                         }
+                    }
+                    boolean hasSelected = !selected.isEmpty();
+                    if (oldHasSelected != hasSelected)
+                    {
+                        firePropertyChange("hasSelectedItems", oldHasSelected, hasSelected);
                     }
                     repaint();
                 }
